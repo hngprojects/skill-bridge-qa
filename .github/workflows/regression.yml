@@ -23,4 +23,18 @@ jobs:
         run: npm ci
 
       - name: Run regression suite
-        run: npm test
+        run: |
+          npx newman run skillbridge_execution.json \
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export report.html | tee newman-output.txt
+          echo "## SkillBridge Regression Results" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          cat newman-output.txt >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-html-report
+          path: report.html

@@ -6,6 +6,7 @@
     "test": "newman run skillbridge_execution.json --reporters cli"
   },
   "devDependencies": {
-    "newman": "^6.0.0"
+    "newman": "^6.0.0",
+    "newman-reporter-htmlextra": "^1.23.1"
   }
 }
