@@ -1,0 +1,11 @@
+{
+  "name": "skillbridge regression",
+  "version": "1.0.0",
+  "description": " API regression suite for SkillBridge MVP (staging), run via Newman.",
+  "scripts": {
+    "test": "newman run skillbridge_execution.json --reporters cli"
+  },
+  "devDependencies": {
+    "newman": "^6.0.0"
+  }
+}

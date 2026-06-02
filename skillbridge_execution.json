@@ -1,0 +1,3089 @@
+{
+  "info": {
+    "_postman_id": "1747f748-d4d6-4042-9efd-d79c5b4fb015",
+    "name": "SkillBridge Full Regression Suite",
+    "description": "API regression test for SkillBridge which staging was used. Positive, negative, chaining and security across all talent modules. Test account: [abundant.leech.hujo@hidingmail.net](https://mailto:abundant.leech.hujo@hidingmail.net). Auth via httpOnly JWT cookies (Postman handles automatically). Many 403/422 responses are EXPECTED negative results (talent-only access, onboarding/retake gates).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "50483564",
+    "_collection_link": "https://go.postman.co/collection/50483564-1747f748-d4d6-4042-9efd-d79c5b4fb015?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01 - Health & Public",
+      "item": [
+        {
+          "name": "Probe (readiness)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/probe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "probe"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Health (liveness)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "API welcome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 404]', function(){ pm.expect([200, 404]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Join waitlist (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Waitlist accepted (200/201) or already joined (409)', function(){ pm.expect([200,201,409]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"joiningAs\": \"talent\",\n  \"fullName\": \"QA Tester\",\n  \"email\": \"qa.waitlist@example.com\",\n  \"preferredRole\": \"Frontend Developer\",\n  \"referralSource\": \"Facebook\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/waitlist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "waitlist"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Contact us (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 201]', function(){ pm.expect([200, 201]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"QA Tester\",\n  \"email\": \"qa@example.com\",\n  \"subject\": \"Test\",\n  \"message\": \"Regression test message for contact endpoint.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact-us",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contact-us"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Waitlist invalid email (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400, 422]', function(){ pm.expect([400, 422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"joiningAs\": \"talent\",\n  \"fullName\": \"QA\",\n  \"email\": \"not-an-email\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/waitlist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "waitlist"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Auth: Register & Verify",
+      "item": [
+        {
+          "name": "Register fresh user (positive)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const s=Date.now(); pm.collectionVariables.set('freshEmail', `qa_reg_${s}@mailinator.com`);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Register 201 (or 409 if rerun)', function(){ pm.expect([201,409]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{freshEmail}}\",\n  \"password\": \"Test@1234\",\n  \"firstName\": \"QA\",\n  \"lastName\": \"Tester\",\n  \"role\": \"talent\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register duplicate email (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [409]', function(){ pm.expect([409]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\",\n  \"password\": \"Test@1234\",\n  \"firstName\": \"QA\",\n  \"lastName\": \"Tester\",\n  \"role\": \"talent\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register missing fields (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400, 422]', function(){ pm.expect([400, 422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"incomplete@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register invalid email (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400, 422]', function(){ pm.expect([400, 422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bademail\",\n  \"password\": \"Test@1234\",\n  \"firstName\": \"QA\",\n  \"lastName\": \"T\",\n  \"role\": \"talent\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register short password (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400, 422]', function(){ pm.expect([400, 422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"shortpw@example.com\",\n  \"password\": \"123\",\n  \"firstName\": \"QA\",\n  \"lastName\": \"T\",\n  \"role\": \"talent\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify email wrong OTP (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400]', function(){ pm.expect([400]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\",\n  \"otp\": \"000000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "verify-email"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify email empty fields (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400, 422]', function(){ pm.expect([400, 422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \" \",\n  \"otp\": \" \"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "verify-email"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resend verification (positive/limited)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Resend (200/400 already verified/429)', function(){ pm.expect([200,400,429]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/resend-verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "resend-verification"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Auth: Login, Session, Logout",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Auth cookie set', () => pm.expect(pm.cookies.has('access_token')).to.be.true);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\",\n  \"password\": \"Test@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "auth/me - session persists (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('auth/me 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns email', function(){ const b=pm.response.json(); pm.expect(b.data).to.have.property('email'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh tokens (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 401]', function(){ pm.expect([200, 401]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login wrong password (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Wrong password rejected', function(){ pm.expect([400,401]).to.include(pm.response.code); });",
+                  "pm.test('No token leaked', () => pm.expect(pm.response.text()).to.not.include('access_token'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\",\n  \"password\": \"WrongPass999\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login empty body (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400, 422]', function(){ pm.expect([400, 422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login unregistered email (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400, 401, 403]', function(){ pm.expect([400, 401, 403]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"noexist@example.com\",\n  \"password\": \"Test@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Password Reset",
+      "item": [
+        {
+          "name": "Forgot password valid (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Forgot pw 200 (non-enumerating)', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Forgot password empty (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400, 422]', function(){ pm.expect([400, 422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify reset OTP wrong (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400, 429]', function(){ pm.expect([400, 429]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\",\n  \"otp\": \"000000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-reset-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "verify-reset-otp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset password mismatch (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400, 422]', function(){ pm.expect([400, 422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\",\n  \"otp\": \"000000\",\n  \"password\": \"NewPass123\",\n  \"confirmPassword\": \"Different123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Security & Auth Guards",
+      "item": [
+        {
+          "name": "auth/me NO session -> 401 (TC-030)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear('api.staging.skillbridge.hng14.com', function(){});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('No session 401', () => pm.response.to.have.status(401));",
+                  "pm.test('No 500', () => pm.expect(pm.response.code).to.not.equal(500));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH profile NO session -> 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear('api.staging.skillbridge.hng14.com', function(){});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Hacker\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/settings/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "settings",
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Dashboard NO session -> 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear('api.staging.skillbridge.hng14.com', function(){});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/home",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dashboard",
+                "home"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Settings NO session -> 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear('api.staging.skillbridge.hng14.com', function(){});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "settings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete account NO session -> 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear('api.staging.skillbridge.hng14.com', function(){});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmation\": \"DELETE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "account"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Notifications NO session -> 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear('api.staging.skillbridge.hng14.com', function(){});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "notifications"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Talent Settings",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Auth cookie set', () => pm.expect(pm.cookies.has('access_token')).to.be.true);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\",\n  \"password\": \"Test@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get settings (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Settings 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "settings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH profile firstName (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Profile update 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Name updated', function(){ const b=pm.response.json(); pm.expect(b.data.user.first_name).to.eql('Updated'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Updated\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/settings/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "settings",
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify name persisted via auth/me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('auth/me 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Persisted', function(){ const b=pm.response.json(); pm.expect(b.data.first_name).to.eql('Updated'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get comms preferences (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/settings/communication-preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "settings",
+                "communication-preferences"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update comms prefs (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": { \"newOffers\": false, \"assessmentReminders\": true, \"retakeWindowOpen\": true },\n  \"inApp\": { \"newOffers\": true, \"assessmentReminders\": true, \"retakeWindowOpen\": true }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/settings/communication-preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "settings",
+                "communication-preferences"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update availability (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 422]', function(){ pm.expect([200, 422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"availabilityStatus\": \"actively_looking\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/settings/availability",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "settings",
+                "availability"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update availability invalid (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [422, 400]', function(){ pm.expect([422, 400]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"availabilityStatus\": \"not_a_real_status\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/settings/availability",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "settings",
+                "availability"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH profile invalid linkedin (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 422, 400]', function(){ pm.expect([200, 422, 400]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"linkedinUrl\": \"notaurl\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/settings/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "settings",
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 - Account Management",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Auth cookie set', () => pm.expect(pm.cookies.has('access_token')).to.be.true);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\",\n  \"password\": \"Test@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change password wrong current (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400, 401]', function(){ pm.expect([400, 401]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"WrongCurrent1\",\n  \"newPassword\": \"NewPass1234\",\n  \"confirmNewPassword\": \"NewPass1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "change-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change password mismatch (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [422, 400]', function(){ pm.expect([422, 400]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Test@1234\",\n  \"newPassword\": \"NewPass1234\",\n  \"confirmNewPassword\": \"Different1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "change-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change email request (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 400, 429]', function(){ pm.expect([200, 400, 429]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newEmail\": \"qa.newmail@company.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/change-email/request",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "change-email",
+                "request"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change email verify wrong OTP (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400, 401]', function(){ pm.expect([400, 401]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newEmail\": \"qa.newmail@company.com\",\n  \"otp\": \"000000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/change-email/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "change-email",
+                "verify"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Data export (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 401]', function(){ pm.expect([200, 401]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/account/data-export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "account",
+                "data-export"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete account no confirmation (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400]', function(){ pm.expect([400]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmation\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "account"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 - Onboarding",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Auth cookie set', () => pm.expect(pm.cookies.has('access_token')).to.be.true);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\",\n  \"password\": \"Test@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get onboarding state (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 403]', function(){ pm.expect([200, 403]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n\r\n  \"track\": \"backend_developer\",\r\n  \"bio\": \"Entry-level frontend engineer focused on accessible web apps.\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/onboarding",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "onboarding"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save goal (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 403]', function(){ pm.expect([200, 403]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"goal\": \"land_first_role\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/onboarding/goal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "onboarding",
+                "goal"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save track (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 403]', function(){ pm.expect([200, 403]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"track\": \"backend_developer\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/onboarding/track",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "onboarding",
+                "track"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save track invalid (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [400, 422, 403]', function(){ pm.expect([400, 422, 403]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"track\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/onboarding/track",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "onboarding",
+                "track"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Personalise dashboard (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 403, 422]', function(){ pm.expect([200, 403, 422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/onboarding/personalise",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "onboarding",
+                "personalise"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "profile update",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"region\": \"Nigeria\",\r\n  \"educationLevel\": \"bachelor\",\r\n  \"linkedinUrl\": \"https://www.linkedin.com/in/alexsmith\",\r\n  \"avatarUrl\": \"https://bucket.s3.region.amazonaws.com/avatars/user.jpg\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/onboarding/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "onboarding",
+                "profile"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 403, 422]', function(){ pm.expect([200, 403, 422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 - Dashboard, Notifications, Profile",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Auth cookie set', () => pm.expect(pm.cookies.has('access_token')).to.be.true);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\",\n  \"password\": \"Test@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Dashboard home (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 403]', function(){ pm.expect([200, 403]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/home",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dashboard",
+                "home"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List notifications (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "notifications"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unread count (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Unread count 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Has count', function(){ const b=pm.response.json(); const v = b.unread_count !== undefined ? b.unread_count : (b.data && b.data.unread_count); pm.expect(v).to.not.be.undefined; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/notifications/unread-count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "notifications",
+                "unread-count"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark all read (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/notifications/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "notifications",
+                "read-all"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verified profile (positive/404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Verified profile (200 or 404 if not job-ready)', function(){ pm.expect([200,403,404]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/verified-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "verified-profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resources (positive/422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 401, 422]', function(){ pm.expect([200, 401, 422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/resources",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "resources"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AI guidance report (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 401]', function(){ pm.expect([200, 401]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/ai-report/guidance-report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "ai-report",
+                "guidance-report"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10 - Assessments",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Auth cookie set', () => pm.expect(pm.cookies.has('access_token')).to.be.true);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\",\n  \"password\": \"Test@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Personal: start",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Personal start (200/201/422 if incomplete onboarding)', function(){ pm.expect([200,201,422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/assessment/personal/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "assessment",
+                "personal",
+                "start"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Personal: resume session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 422, 404]', function(){ pm.expect([200, 422, 404]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/assessment/personal/session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "assessment",
+                "personal",
+                "session"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "submit personal",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"answers\": {\r\n    \"job_title\": \"Backend Developer\",\r\n    \"years_experience\": \"1_3_yrs\",\r\n    \"industries\": [\r\n      \"fintech\",\r\n      \"ecommerce\"\r\n    ],\r\n    \"specialization\": \"api_design\",\r\n    \"claimed_level\": \"junior\",\r\n    \"tools\": [\r\n      \"git\",\r\n      \"docker\",\r\n      \"postgresql\",\r\n      \"node\"\r\n    ],\r\n    \"primary_tool_duration\": \"1_2_years\",\r\n    \"shipped_deliverable\": \"yes_once\",\r\n    \"managed_team\": \"no\",\r\n    \"difficult_decision_narrative\": \"While working on a system under tight deadline, I had to remove a feature that was causing performance issues. I prioritized stability and shipped a simplified version. Later, we reintroduced the optimized feature after refactoring and load testing.\",\r\n    \"led_project_unsupervised\": \"yes_once\",\r\n    \"international_org_experience\": \"no\",\r\n    \"remote_experience\": \"yes_less_than_2_years\",\r\n    \"work_arrangement_preference\": [\r\n      \"fully_remote\",\r\n      \"flexible\"\r\n    ],\r\n    \"deadline_handling\": \"I manage deadlines by breaking tasks into smaller deliverables, prioritizing high-impact work first, tracking progress daily, and communicating risks early to avoid last-minute issues.\"\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/assessment/personal/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "assessment",
+                "personal",
+                "submit"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Personal submit (200/422 if incomplete)', function(){ pm.expect([200, 201, 422, 403]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Personal: progress",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 422, 404]', function(){ pm.expect([200, 422, 404]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/assessment/personal/progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "assessment",
+                "personal",
+                "progress"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Skill: start",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Skill start (201) or gated (403/409/422/404)', function(){ pm.expect([201,403,409,422,404]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/assessment/skill/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "assessment",
+                "skill",
+                "start"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "submit skill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 422, 404]', function(){ pm.expect([200,400,422,404]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"attemptId\": \"af6c9aeb-2a6e-43d5-94d7-fb7824423f51\",\r\n  \"answers\": [\r\n    {\r\n      \"questionId\": \"2bbcc4a8-c03f-40e1-9338-4d2e2eac1a20\",\r\n      \"answer\": \"Queue tasks and process them with worker services\"\r\n    },\r\n    {\r\n      \"questionId\": \"18028bca-ab74-451b-8f93-eb79d9032109\",\r\n      \"answer\": \"To decouple services and allow asynchronous processing\"\r\n    },\r\n    {\r\n      \"questionId\": \"975d67fb-b363-4adb-af99-bd73928f93ed\",\r\n      \"answer\": \"Queue tasks and process them with worker services\"\r\n    },\r\n    {\r\n      \"questionId\": \"7f2215f1-3996-45b7-96ff-dee676ba24bb\",\r\n      \"answer\": \"X-Content-Type-Options\"\r\n    },\r\n    {\r\n      \"questionId\": \"bc082bcc-52b9-4624-afd6-cab20e644115\",\r\n      \"answer\": \"To list files that should be excluded from version control\"\r\n    },\r\n    {\r\n      \"questionId\": \"dd510c1c-05fc-4183-8ffa-c1934bfa34e7\",\r\n      \"answer\": \"Queue tasks and process them with worker services\"\r\n    },\r\n    {\r\n      \"questionId\": \"7aaa88cf-f36e-46ee-b108-7d684b376bc9\",\r\n      \"answer\": \"Add an in-memory cache with an expiration policy\"\r\n    },\r\n    {\r\n      \"questionId\": \"547e9775-2bed-4eec-98e4-c97f87054654\",\r\n      \"answer\": \"Binary search\"\r\n    },\r\n    {\r\n      \"questionId\": \"33271e00-afdd-44f3-9f26-0f430b53677b\",\r\n      \"answer\": \"Add an in-memory cache with an expiration policy\"\r\n    },\r\n    {\r\n      \"questionId\": \"507a7e43-3809-41f3-9805-ab8f3a6c1a87\",\r\n      \"answer\": \"It provides consistent runtime environment across development, testing, and production\"\r\n    },\r\n    {\r\n      \"questionId\": \"1b85f49a-6a40-4cce-96a1-219f847d2850\",\r\n      \"answer\": \"Queue tasks and process them with worker services\"\r\n    },\r\n    {\r\n      \"questionId\": \"514bd71a-607b-4c9c-abc3-00592173e5ec\",\r\n      \"answer\": \"Queue tasks and process them with worker services\"\r\n    },\r\n    {\r\n      \"questionId\": \"50e5470a-72d1-45ad-9716-b81fdb1cfab7\",\r\n      \"answer\": \"Queue tasks and process them with worker services\"\r\n    },\r\n    {\r\n      \"questionId\": \"8cafbab6-6bb3-4720-aaa7-46967ec1862b\",\r\n      \"answer\": \"Time-to-live (TTL) based caching\"\r\n    },\r\n    {\r\n      \"questionId\": \"01d3388c-2d70-4d1d-b295-18ffce4bbc6d\",\r\n      \"answer\": \"Queue tasks and process them with worker services\"\r\n    },\r\n    {\r\n      \"questionId\": \"812de3d8-6e72-4a35-8f1a-ced66717e50e\",\r\n      \"answer\": \"Add an in-memory cache with an expiration policy\"\r\n    },\r\n    {\r\n      \"questionId\": \"b6ba8123-e4e1-4e66-bf5c-7c2cdd582d9e\",\r\n      \"answer\": \"I would begin by reviewing application logs, cache metrics, and API error reports to identify patterns around the failures. I would verify cache configuration, expiration policies, and connectivity to the cache service. I would check for cache stampedes, stale data issues, and improper cache invalidation. To improve reliability, I would implement appropriate TTL values, add monitoring and alerting, use fallback mechanisms when the cache is unavailable, and ensure graceful degradation to the database when necessary. Finally, I would perform load testing to validate the improvements.\"\r\n    },\r\n    {\r\n      \"questionId\": \"be791f4e-b880-4adb-9f0e-ed0a32b432c2\",\r\n      \"answer\": \"I would investigate authentication and authorization failures by reviewing application logs, authentication provider logs, and error metrics. I would verify token generation, validation processes, expiration settings, and user permission mappings. I would also check for clock synchronization issues, intermittent network failures, and misconfigured access policies. To improve reliability, I would implement centralized authentication monitoring, strengthen error handling, add retry logic where appropriate, enforce consistent token management practices, and regularly audit authorization rules. Automated tests would be added to validate authentication and access control scenarios.\"\r\n    },\r\n    {\r\n      \"questionId\": \"243c9dc1-eff9-4adc-bbb5-70f63c1e3be0\",\r\n      \"answer\": \"Add an in-memory cache with an expiration policy\"\r\n    },\r\n    {\r\n      \"questionId\": \"c3ed92a1-6d3d-4f69-b1ae-25d4aecba6f1\",\r\n      \"answer\": \"Add an in-memory cache with an expiration policy\"\r\n    }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/assessment/skill/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "assessment",
+                "skill",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Advanced: start",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Advanced start (201) or gated (403/422/503)', function(){ pm.expect([201,403,409,422,503]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/assessment/advanced/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "assessment",
+                "advanced",
+                "start"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "submit advance",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"sessionId\": \"216b4bfd-29ba-44e9-afb2-c8b01072d37e\",\r\n  \"answers\": [\r\n    {\r\n      \"questionId\": \"1a5d7a2b-0f18-4b96-aa15-3c9e19430afb\",\r\n      \"answer\": \"Stabilise impact first, communicate a realistic timeline, and renegotiate scope with stakeholders.\"\r\n    },\r\n    {\r\n      \"questionId\": \"c9e4f343-542a-4269-afd4-05e59be8d3c9\",\r\n      \"answer\": \"Pause non-essential work, time-box diagnosis, and escalate with clear options.\"\r\n    },\r\n    {\r\n      \"questionId\": \"514ad4cf-26dc-478b-8164-4acd12438c12\",\r\n      \"answer\": \"Align facts across teams, evaluate trade-offs, and assign clear owners before committing.\"\r\n    },\r\n    {\r\n      \"questionId\": \"37773bf5-02c9-426f-9528-fc89648946bc\",\r\n      \"answer\": \"Protect users first, ship the smallest safe fix, and document residual risk with ownership.\"\r\n    },\r\n    {\r\n      \"questionId\": \"b526d166-73f4-4d23-9fa9-11943438bd8b\",\r\n      \"answer\": \"Validate with data, narrow the decision, and propose a reversible next step.\"\r\n    },\r\n    {\r\n      \"questionId\": \"4d24ef19-9e77-44c4-a96e-3e4b59808040\",\r\n      \"answer\": \"Align facts, decide with trade-offs, and assign owners before timelines are set.\"\r\n    },\r\n    {\r\n      \"questionId\": \"e0508e29-33f2-4f69-8163-09f2580f2bfe\",\r\n      \"answer\": \"Pause non-critical work, time-box investigation, and escalate with structured options.\"\r\n    },\r\n    {\r\n      \"questionId\": \"b4d9ad44-cf68-4422-9228-8cb07b9a80e5\",\r\n      \"answer\": \"Validate assumptions with data, isolate the issue, and propose a reversible fix path.\"\r\n    },\r\n    {\r\n      \"questionId\": \"e8affdf1-8c05-4701-888f-301ef16728c4\",\r\n      \"answer\": \"In the first 30 minutes, I would treat this as a high-severity production incident and declare an incident channel with clear ownership for communication and investigation. I would immediately assess user impact and begin reviewing system metrics such as CPU usage, query latency, connection pool saturation, slow query logs, and traffic patterns. I would also check recent deployments, schema changes, or unusual query behavior that could explain the spike.\\n\\nTo stabilise the system, I would temporarily throttle non-critical workloads, pause heavy background jobs, and enable caching where possible. If infrastructure supports it, I would scale read replicas or increase compute resources to relieve pressure. I would ensure one person handles stakeholder communication while another focuses on technical diagnosis.\\n\\nI would avoid risky changes until stability is restored. Once controlled, I would identify root causes such as inefficient queries or missing indexes and implement long-term scalability improvements like query optimization and load balancing.\"\r\n    },\r\n    {\r\n      \"questionId\": \"6f1aa171-a301-47fb-a36a-2f60cd5bb8f7\",\r\n      \"answer\": \"I would first determine the failure window and inspect logs, job history, and database performance metrics to identify why the batch job failed silently. I would assess downstream analytics impact to understand how far incorrect data has propagated and which business decisions are affected.\\n\\nFor recovery, I would fix the root issue, validate the fix in a safe environment, and rerun the affected jobs carefully while monitoring database load. If needed, I would perform incremental backfills instead of full reruns to avoid overload.\\n\\nFor prevention, I would introduce alerting for job failures, dashboards for monitoring pipeline health, and data validation checks to detect anomalies early. This ensures future failures are detected quickly rather than silently impacting business data for days.\"\r\n    },\r\n    {\r\n      \"questionId\": \"df602a6c-2d33-435d-83ff-703921ee8fff\",\r\n      \"answer\": \"I would immediately declare a major incident and focus on stopping the retry storm to prevent further system degradation. The first action would be rolling back the deployment or disabling retry logic at the service or gateway level to break the loop. I would verify that authentication, authorization, and network security controls remain unaffected.\\n\\nNext, I would analyze logs and metrics to identify the trigger of the retry storm and ensure there is no abnormal or malicious behavior. I would implement temporary safeguards such as rate limiting and circuit breakers to stabilize the system.\\n\\nI would assign clear communication and investigation roles, then provide continuous updates. After stabilisation, I would review retry logic design, strengthen safeguards, and improve observability to prevent recurrence.\"\r\n    },\r\n    {\r\n      \"questionId\": \"86c049ba-a983-48e3-8bf7-57107d980ee3\",\r\n      \"answer\": \"I would treat the 503 errors as a critical scalability incident and first confirm customer impact and error distribution. I would use monitoring tools to determine whether the bottleneck is in the database, application layer, or external dependencies.\\n\\nSince the DBA is unavailable, I would rely on logs and metrics such as connection counts, query performance, and resource utilization. To stabilize the system, I would reduce non-essential load, enable caching, and scale application instances or database replicas if possible.\\n\\nI would communicate clearly with stakeholders, providing factual updates without speculation. After stabilisation, I would address root causes such as inefficient queries or insufficient capacity and implement long-term scaling improvements like autoscaling and query optimization.\"\r\n    },\r\n    {\r\n      \"questionId\": \"3aa94742-bde1-4b2b-87ba-17aafd628efe\",\r\n      \"answer\": \"To scale throughput by 10x without rewriting the handler, I would increase consumer parallelism by deploying additional consumer instances and properly partitioning the queue for concurrent processing. I would ensure the handler is idempotent to safely support retries and avoid duplicate side effects.\\n\\nFrom an API design perspective, I would maintain stable message contracts and backward compatibility to avoid breaking downstream systems. I would monitor queue lag, throughput, and error rates during scaling to ensure system stability.\\n\\nI would roll out changes gradually and maintain rollback options in case concurrency introduces unexpected bottlenecks or race conditions.\"\r\n    },\r\n    {\r\n      \"questionId\": \"0a455d3d-739f-4bd5-9194-0e5aee14902b\",\r\n      \"answer\": \"Before touching any application code, I would implement minimum observability for the payment system. This includes health checks for critical dependencies such as database connectivity and external payment gateways, structured logging for traceability, and key metrics like request latency, error rate, and payment success rate.\\n\\nI would also create dashboards to provide real-time visibility into system health and configure alerts for anomalies such as spikes in errors or latency. Finally, I would define clear escalation paths for incidents.\\n\\nThis ensures any future issues can be detected and diagnosed quickly, reducing downtime and improving system reliability before making functional changes.\"\r\n    }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/assessment/advanced/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "assessment",
+                "advanced",
+                "submit"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Advanced submit (200/422 if incomplete)', function(){ pm.expect([200, 201, 422, 403]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Skill submit no session (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Invalid submit rejected', function(){ pm.expect([400,403,404,422]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"attemptId\": \"00000000-0000-0000-0000-000000000000\",\n  \"answers\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/assessment/skill/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "assessment",
+                "skill",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "11 - Role Guards (talent blocked on employer routes)",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Auth cookie set', () => pm.expect(pm.cookies.has('access_token')).to.be.true);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abundant.leech.hujo@hidingmail.net\",\n  \"password\": \"Test@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Employer profile as talent (negative 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [403, 401, 404]', function(){ pm.expect([403, 401, 404]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employer/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "employer",
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Employer discovery as talent (negative 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [403, 401]', function(){ pm.expect([403, 401]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employer/discovery/candidates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "employer",
+                "discovery",
+                "candidates"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Employer offers as talent (negative 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [403, 401]', function(){ pm.expect([403, 401]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employer/offers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "employer",
+                "offers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Employer assessments as talent (negative 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [403, 401]', function(){ pm.expect([403, 401]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employer/assessments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "employer",
+                "assessments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Talent offers list (positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status in [200, 403]', function(){ pm.expect([200, 403]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/talent/offers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "talent",
+                "offers"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.staging.skillbridge.hng14.com"
+    },
+    {
+      "key": "testEmail",
+      "value": "abundant.leech.hujo@hidingmail.net"
+    },
+    {
+      "key": "password",
+      "value": "Test@1234"
+    },
+    {
+      "key": "freshEmail",
+      "value": ""
+    }
+  ]
+}
